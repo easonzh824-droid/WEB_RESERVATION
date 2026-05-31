@@ -542,6 +542,161 @@
       line-height: 1.55;
     }
 
+    .admin-panel {
+      width: min(1200px, 100%);
+      margin: 18px auto 0;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: var(--radius);
+      background: rgba(255, 251, 242, 0.9);
+      box-shadow: 0 24px 70px rgba(18, 13, 9, 0.22);
+      backdrop-filter: blur(26px);
+      overflow: hidden;
+    }
+
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(120deg, rgba(91, 32, 41, 0.1), rgba(41, 71, 93, 0.08)),
+        rgba(255, 255, 255, 0.44);
+    }
+
+    .admin-kicker {
+      display: block;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .admin-header h2 {
+      margin: 8px 0 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1.12;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .admin-button {
+      min-height: 42px;
+      padding: 0 14px;
+      color: #fffaf0;
+      background: var(--blue);
+      box-shadow: 0 12px 24px rgba(41, 71, 93, 0.18);
+      font-size: 14px;
+    }
+
+    .admin-button.secondary {
+      color: var(--blue);
+      background: rgba(41, 71, 93, 0.08);
+      border: 1px solid rgba(41, 71, 93, 0.14);
+      box-shadow: none;
+    }
+
+    .admin-button:hover,
+    .admin-button:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .summary-item {
+      min-height: 92px;
+      padding: 18px 20px;
+      background: rgba(255, 251, 242, 0.86);
+    }
+
+    .summary-item strong {
+      display: block;
+      color: var(--wine);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .summary-item span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      background: rgba(255, 251, 242, 0.78);
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(51, 42, 34, 0.1);
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--blue);
+      background: rgba(41, 71, 93, 0.07);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty-row td {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .admin-message {
+      min-height: 22px;
+      margin: 0;
+      padding: 14px 24px 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      border-top: 1px solid rgba(51, 42, 34, 0.1);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
     .footer {
       width: min(1200px, 100%);
       margin: 0 auto;
@@ -585,6 +740,10 @@
       .service-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 640px) {
@@ -626,8 +785,23 @@
         flex-direction: column;
       }
 
+      .admin-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .admin-actions {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .admin-button {
+        flex: 1;
+      }
+
       .form-grid,
-      .booking-preview {
+      .booking-preview,
+      .summary-grid {
         grid-template-columns: 1fr;
       }
 
@@ -659,6 +833,7 @@
       <nav class="nav" aria-label="主要導覽">
         <a href="#reservation">線上訂位</a>
         <a href="#service">服務資訊</a>
+        <a href="#manager">訂位資料</a>
         <a href="#contact">聯絡餐廳</a>
       </nav>
     </header>
@@ -779,13 +954,75 @@
       </div>
     </section>
 
+    <section class="admin-panel" id="manager" aria-labelledby="managerTitle">
+      <div class="admin-header">
+        <div>
+          <span class="admin-kicker">RESERVATION MANAGEMENT</span>
+          <h2 id="managerTitle">訂位資料管理</h2>
+        </div>
+        <div class="admin-actions">
+          <button class="admin-button secondary" id="refreshButton" type="button">重新整理</button>
+          <button class="admin-button" id="downloadCsvButton" type="button">下載 CSV</button>
+        </div>
+      </div>
+
+      <div class="summary-grid" aria-label="訂位統計">
+        <div class="summary-item">
+          <strong id="totalReservations">0</strong>
+          <span>總訂位筆數</span>
+        </div>
+        <div class="summary-item">
+          <strong id="upcomingReservations">0</strong>
+          <span>今日後訂位</span>
+        </div>
+        <div class="summary-item">
+          <strong id="totalGuests">0</strong>
+          <span>預計用餐人數</span>
+        </div>
+        <div class="summary-item">
+          <strong id="lastSyncTime">--</strong>
+          <span>最後同步時間</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="訂位資料表">
+          <thead>
+            <tr>
+              <th>建立時間</th>
+              <th>姓名</th>
+              <th>性別</th>
+              <th>人數</th>
+              <th>電話</th>
+              <th>日期</th>
+              <th>資料來源</th>
+            </tr>
+          </thead>
+          <tbody id="reservationRows">
+            <tr class="empty-row">
+              <td colspan="7">尚未載入資料</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="admin-message" id="adminMessage" role="status"></p>
+    </section>
+
     <footer class="footer" id="contact">
       <span>ALTO Table Reservation System</span>
       <span>service@alto-table.example | 02-0000-0000</span>
     </footer>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://macgjtbmqaijupxgfvck.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1hY2dqdGJtcWFpanVweGdmdmNrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAxNjkyMjEsImV4cCI6MjA5NTc0NTIyMX0.sQQx2WXU5KcfBHwSSwiLGWrQFiikIz1yBx9B0P-2lms";
+    const RESERVATION_TABLE = "reservations";
+    const RESERVATION_COLUMNS = "id, guest_name, gender, party_size, phone, reservation_date, created_at";
+    const LOCAL_STORAGE_KEY = "alto_table_reservations";
+
     const canvas = document.querySelector("#ambientCanvas");
     const ctx = canvas.getContext("2d");
     const form = document.querySelector("#reservationForm");
@@ -794,6 +1031,14 @@
     const previewName = document.querySelector("#previewName");
     const previewPeople = document.querySelector("#previewPeople");
     const previewDate = document.querySelector("#previewDate");
+    const rowsBody = document.querySelector("#reservationRows");
+    const adminMessage = document.querySelector("#adminMessage");
+    const refreshButton = document.querySelector("#refreshButton");
+    const downloadCsvButton = document.querySelector("#downloadCsvButton");
+    const totalReservations = document.querySelector("#totalReservations");
+    const upcomingReservations = document.querySelector("#upcomingReservations");
+    const totalGuests = document.querySelector("#totalGuests");
+    const lastSyncTime = document.querySelector("#lastSyncTime");
     const inputs = {
       guestName: document.querySelector("#guestName"),
       gender: document.querySelector("#gender"),
@@ -801,6 +1046,19 @@
       phone: document.querySelector("#phone"),
       reservationDate: dateInput
     };
+
+    const hasSupabaseConfig =
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY.length > 30 &&
+      !SUPABASE_URL.includes("你的") &&
+      !SUPABASE_ANON_KEY.includes("你的");
+
+    const supabaseClient =
+      hasSupabaseConfig && window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    let reservationRows = [];
 
     const state = {
       width: 0,
@@ -901,45 +1159,236 @@
       previewDate.textContent = payload.reservation_date || "尚未填寫";
     }
 
-    async function saveReservation(payload) {
-      /*
-        Supabase 寫入範例：
+    function createId() {
+      return window.crypto && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
 
-        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+    function readLocalReservations() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY)) || [];
+      } catch (error) {
+        console.warn(error);
+        return [];
+      }
+    }
 
-        const supabaseUrl = "你的 Supabase Project URL";
-        const supabaseAnonKey = "你的 Supabase anon public key";
-        const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    function writeLocalReservations(rows) {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(rows));
+    }
 
-        const { data, error } = await supabase
-          .from("reservations")
-          .insert([payload])
-          .select();
+    function saveLocalReservation(payload) {
+      const record = {
+        id: createId(),
+        ...payload,
+        created_at: new Date().toISOString(),
+        source: "本機暫存"
+      };
+      const rows = [record, ...readLocalReservations()];
+      writeLocalReservations(rows);
+      return record;
+    }
 
-        if (error) throw error;
-        return data;
-      */
+    function getGenderLabel(value) {
+      const labels = {
+        female: "女",
+        male: "男",
+        private: "不透露",
+        other: "其他"
+      };
+      return labels[value] || value || "--";
+    }
 
-      return Promise.resolve({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        ...payload
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "--";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleString("zh-TW", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
       });
     }
 
+    function getTodayString() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getErrorMessage(error) {
+      if (!error) return "未知錯誤";
+      return error.message || error.details || error.hint || JSON.stringify(error);
+    }
+
+    function assertSupabaseReady() {
+      if (!hasSupabaseConfig) return false;
+      if (!window.supabase) {
+        throw new Error("Supabase SDK 沒有載入，請確認網路可連到 cdn.jsdelivr.net。");
+      }
+      if (!supabaseClient) {
+        throw new Error("Supabase client 建立失敗，請確認 Project URL 與 anon key。");
+      }
+      return true;
+    }
+
+    async function saveReservation(payload) {
+      if (!assertSupabaseReady()) {
+        return saveLocalReservation(payload);
+      }
+
+      const { error } = await supabaseClient
+        .from(RESERVATION_TABLE)
+        .insert(payload);
+
+      if (error) throw error;
+
+      return {
+        id: createId(),
+        ...payload,
+        created_at: new Date().toISOString(),
+        source: "Supabase"
+      };
+    }
+
     async function loadReservationData() {
-      /*
-        Supabase 讀取範例：
+      if (!assertSupabaseReady()) {
+        return readLocalReservations();
+      }
 
-        const { data, error } = await supabase
-          .from("reservations")
-          .select("*")
-          .order("reservation_date", { ascending: true });
+      const { data, error } = await supabaseClient
+        .from(RESERVATION_TABLE)
+        .select(RESERVATION_COLUMNS)
+        .order("reservation_date", { ascending: false })
+        .order("created_at", { ascending: false });
 
-        if (error) throw error;
-        return data;
-      */
+      if (error) throw error;
 
-      return [];
+      return (data || []).map((row) => ({
+        ...row,
+        source: "Supabase"
+      }));
+    }
+
+    function renderReservationData(rows) {
+      reservationRows = rows;
+      const today = getTodayString();
+      const upcomingCount = rows.filter((row) => row.reservation_date >= today).length;
+      const guestCount = rows.reduce((sum, row) => sum + Number(row.party_size || 0), 0);
+
+      totalReservations.textContent = rows.length;
+      upcomingReservations.textContent = upcomingCount;
+      totalGuests.textContent = guestCount;
+      lastSyncTime.textContent = new Date().toLocaleTimeString("zh-TW", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      if (!rows.length) {
+        rowsBody.innerHTML = `
+          <tr class="empty-row">
+            <td colspan="7">目前沒有訂位資料</td>
+          </tr>
+        `;
+        return;
+      }
+
+      rowsBody.innerHTML = rows
+        .map((row) => `
+          <tr>
+            <td>${escapeHtml(formatDateTime(row.created_at))}</td>
+            <td>${escapeHtml(row.guest_name)}</td>
+            <td>${escapeHtml(getGenderLabel(row.gender))}</td>
+            <td>${escapeHtml(row.party_size)} 位</td>
+            <td>${escapeHtml(row.phone)}</td>
+            <td>${escapeHtml(row.reservation_date)}</td>
+            <td>${escapeHtml(row.source || "Supabase")}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    async function refreshReservations(showMessage = true) {
+      if (showMessage) {
+        adminMessage.textContent = "正在讀取訂位資料...";
+      }
+
+      try {
+        const rows = await loadReservationData();
+        renderReservationData(rows);
+        adminMessage.textContent = supabaseClient
+          ? `已從 Supabase 載入 ${rows.length} 筆訂位資料。`
+          : "尚未填入 Supabase URL 與 anon key，目前顯示本機暫存資料。";
+      } catch (error) {
+        adminMessage.textContent = `讀取資料失敗：${getErrorMessage(error)}`;
+        console.error(error);
+      }
+    }
+
+    function csvValue(value) {
+      const text = String(value ?? "");
+      return `"${text.replaceAll('"', '""')}"`;
+    }
+
+    function rowsToCsv(rows) {
+      const headers = ["ID", "建立時間", "姓名", "性別", "人數", "電話", "日期", "資料來源"];
+      const lines = rows.map((row) => [
+        row.id,
+        row.created_at,
+        row.guest_name,
+        getGenderLabel(row.gender),
+        row.party_size,
+        row.phone,
+        row.reservation_date,
+        row.source || "Supabase"
+      ].map(csvValue).join(","));
+
+      return `\uFEFF${headers.map(csvValue).join(",")}\r\n${lines.join("\r\n")}`;
+    }
+
+    function downloadTextFile(content, filename) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function handleDownloadCsv() {
+      try {
+        adminMessage.textContent = "正在準備 CSV 檔案...";
+        const rows = await loadReservationData();
+        renderReservationData(rows);
+
+        if (!rows.length) {
+          adminMessage.textContent = "目前沒有可匯出的訂位資料。";
+          return;
+        }
+
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        downloadTextFile(rowsToCsv(rows), `alto-table-reservations-${dateStamp}.csv`);
+        adminMessage.textContent = `已匯出 ${rows.length} 筆訂位資料。`;
+      } catch (error) {
+        adminMessage.textContent = `CSV 匯出失敗：${getErrorMessage(error)}`;
+        console.error(error);
+      }
     }
 
     form.addEventListener("input", updatePreview);
@@ -972,11 +1421,15 @@
 
       try {
         const result = await saveReservation(payload);
-        formMessage.textContent = `訂位成功，${payload.guest_name} 的資料已建立。`;
+        const sourceLabel = supabaseClient ? "Supabase" : "本機暫存";
+        formMessage.textContent = `訂位成功，${payload.guest_name} 的資料已寫入 ${sourceLabel}。`;
         formMessage.style.color = "#657968";
         console.table(result);
+        form.reset();
+        updatePreview();
+        refreshReservations(false);
       } catch (error) {
-        formMessage.textContent = "訂位送出失敗，請稍後再試。";
+        formMessage.textContent = `訂位送出失敗：${getErrorMessage(error)}`;
         formMessage.style.color = "#ad6044";
         console.error(error);
       }
@@ -989,6 +1442,9 @@
       }, 0);
     });
 
+    refreshButton.addEventListener("click", () => refreshReservations(true));
+    downloadCsvButton.addEventListener("click", handleDownloadCsv);
+
     window.addEventListener("pointermove", (event) => {
       state.pointerX = event.clientX / window.innerWidth;
       state.pointerY = event.clientY / window.innerHeight;
@@ -999,7 +1455,7 @@
     setCanvasSize();
     setMinDate();
     updatePreview();
-    loadReservationData();
+    refreshReservations(false);
     drawAmbientFrame();
   </script>
 </body>
