@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALTO Table | 餐廳訂位系統</title>
+  <style>
+    :root {
+      --ink: #1d1712;
+      --text: #332a22;
+      --muted: #746a60;
+      --line: rgba(51, 42, 34, 0.15);
+      --paper: rgba(255, 251, 242, 0.92);
+      --paper-strong: #fff8ea;
+      --gold: #c79645;
+      --wine: #5b2029;
+      --clay: #ad6044;
+      --sage: #657968;
+      --blue: #29475d;
+      --cream: #fff4dd;
+      --shadow: 0 28px 90px rgba(18, 13, 9, 0.24);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: #120d09;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+      background:
+        linear-gradient(115deg, rgba(18, 13, 9, 0.9), rgba(67, 29, 28, 0.54) 45%, rgba(25, 46, 44, 0.66)),
+        url("https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=1900&q=82") center / cover fixed;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background:
+        linear-gradient(100deg, rgba(255, 247, 230, 0.12), transparent 34%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.48));
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 74px 74px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 88%);
+      animation: gridMove 26s linear infinite;
+    }
+
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.72;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.13;
+      background-image:
+        linear-gradient(0deg, rgba(255, 255, 255, 0.08), transparent 40%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 5px);
+      mix-blend-mode: overlay;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 28px clamp(18px, 4vw, 58px);
+    }
+
+    .topbar {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--cream);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffd997;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      backdrop-filter: blur(18px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-name {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(20px, 2vw, 26px);
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .brand-meta {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255, 244, 221, 0.72);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      background: rgba(17, 12, 8, 0.24);
+      backdrop-filter: blur(20px);
+    }
+
+    .nav a {
+      color: rgba(255, 244, 221, 0.84);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .main {
+      width: min(1200px, 100%);
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 462px);
+      gap: clamp(30px, 5.6vw, 82px);
+      align-items: center;
+      padding: 62px 0 36px;
+    }
+
+    .hero {
+      color: var(--cream);
+      text-shadow: 0 18px 52px rgba(0, 0, 0, 0.34);
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin: 0 0 18px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffdda4;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(18px);
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 8vw, 94px);
+      font-weight: 500;
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 620px;
+      margin: 24px 0 0;
+      color: rgba(255, 244, 221, 0.86);
+      font-size: clamp(16px, 1.7vw, 20px);
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .link-button {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .link-button.primary {
+      padding: 0 18px;
+      color: #fffaf0;
+      background: linear-gradient(135deg, var(--wine), var(--clay) 56%, var(--gold));
+      box-shadow: 0 18px 40px rgba(65, 24, 21, 0.34);
+    }
+
+    .link-button.secondary {
+      padding: 0 16px;
+      color: rgba(255, 244, 221, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+    }
+
+    .link-button:hover,
+    .link-button:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .market-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 650px;
+      margin-top: 36px;
+    }
+
+    .market-card {
+      min-height: 116px;
+      padding: 17px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+    }
+
+    .market-card strong {
+      display: block;
+      color: #ffd696;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .market-card span {
+      display: block;
+      margin-top: 10px;
+      color: rgba(255, 244, 221, 0.72);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .reservation-shell {
+      border: 1px solid rgba(255, 255, 255, 0.48);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(28px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 24px 26px 18px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(120deg, rgba(199, 150, 69, 0.2), rgba(101, 121, 104, 0.12)),
+        rgba(255, 255, 255, 0.42);
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: var(--sage);
+      background: rgba(101, 121, 104, 0.12);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 4px rgba(101, 121, 104, 0.13);
+    }
+
+    .panel-header h2 {
+      margin: 9px 0 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 31px;
+      font-weight: 500;
+      letter-spacing: 0;
+      line-height: 1.14;
+    }
+
+    .panel-header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .reservation-form {
+      padding: 24px 26px 22px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #3d332a;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    input,
+    select {
+      width: 100%;
+      height: 49px;
+      border: 1px solid rgba(61, 51, 42, 0.18);
+      border-radius: var(--radius);
+      outline: none;
+      padding: 0 13px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.78);
+      font: inherit;
+      font-size: 15px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    input::placeholder {
+      color: rgba(51, 42, 34, 0.42);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(199, 150, 69, 0.86);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(199, 150, 69, 0.18);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 54px;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    button {
+      min-height: 52px;
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 900;
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .submit-button {
+      color: #fffaf0;
+      background: linear-gradient(135deg, var(--wine), var(--clay) 55%, var(--gold));
+      box-shadow: 0 17px 36px rgba(91, 32, 41, 0.28);
+    }
+
+    .submit-button:hover,
+    .submit-button:focus-visible {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 46px rgba(91, 32, 41, 0.34);
+      outline: none;
+    }
+
+    .reset-button {
+      color: var(--wine);
+      background: rgba(91, 32, 41, 0.08);
+      border: 1px solid rgba(91, 32, 41, 0.14);
+      font-size: 18px;
+    }
+
+    .reset-button:hover,
+    .reset-button:focus-visible {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .form-message {
+      min-height: 22px;
+      margin: 15px 0 0;
+      color: var(--sage);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .booking-preview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .preview-item {
+      min-height: 68px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: rgba(41, 71, 93, 0.07);
+      border: 1px solid rgba(41, 71, 93, 0.08);
+    }
+
+    .preview-item b {
+      display: block;
+      color: var(--blue);
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .preview-item span {
+      display: block;
+      margin-top: 9px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .service-strip {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+    }
+
+    .service-item {
+      min-height: 96px;
+      padding: 18px;
+      background: rgba(16, 11, 8, 0.28);
+      color: var(--cream);
+    }
+
+    .service-item strong {
+      display: block;
+      color: #ffd696;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .service-item span {
+      display: block;
+      margin-top: 9px;
+      color: rgba(255, 244, 221, 0.68);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .footer {
+      width: min(1200px, 100%);
+      margin: 0 auto;
+      padding: 20px 0 0;
+      color: rgba(255, 244, 221, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    @keyframes gridMove {
+      from {
+        background-position: 0 0, 0 0;
+      }
+      to {
+        background-position: 74px 74px, 74px 74px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .nav {
+        display: none;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        align-items: start;
+        padding-top: 46px;
+      }
+
+      .lead {
+        max-width: 720px;
+      }
+
+      .service-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 18px 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+      }
+
+      h1 {
+        font-size: 47px;
+      }
+
+      .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .market-row,
+      .service-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header,
+      .reservation-form {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .panel-kicker {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .form-grid,
+      .booking-preview {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        grid-template-columns: 1fr 54px;
+      }
+
+      .footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="ALTO Table 首頁">
+        <span class="brand-mark">A</span>
+        <span>
+          <span class="brand-name">ALTO Table</span>
+          <span class="brand-meta">Restaurant Reservation</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="主要導覽">
+        <a href="#reservation">線上訂位</a>
+        <a href="#service">服務資訊</a>
+        <a href="#contact">聯絡餐廳</a>
+      </nav>
+    </header>
+
+    <main class="main" id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="eyebrow">Fine Dining Booking System</div>
+        <h1 id="heroTitle">商務質感餐廳訂位管理頁</h1>
+        <p class="lead">
+          為餐廳預約流程打造清楚、穩重、具品牌感的入口。顧客可填寫姓名、性別、人數、電話與日期，讓每一次入席安排都更從容。
+        </p>
+        <div class="hero-actions">
+          <a class="link-button primary" href="#reservation">立即訂位</a>
+          <a class="link-button secondary" href="#service">查看服務</a>
+        </div>
+
+        <div class="market-row" aria-label="餐廳亮點">
+          <div class="market-card">
+            <strong>18:00</strong>
+            <span>晚餐時段開始入席，適合約會、家庭與商務聚餐。</span>
+          </div>
+          <div class="market-card">
+            <strong>2-20</strong>
+            <span>支援雙人桌到多人訂位，資料格式可直接寫入資料庫。</span>
+          </div>
+          <div class="market-card">
+            <strong>VIP</strong>
+            <span>介面保留品牌質感，適合改造成正式商業模板。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="reservation-shell" id="reservation" aria-labelledby="reservationTitle">
+        <div class="panel-header">
+          <div class="panel-kicker">
+            <span>BOOK YOUR TABLE</span>
+            <span class="status-pill"><span class="status-dot"></span>開放預約</span>
+          </div>
+          <h2 id="reservationTitle">線上訂位</h2>
+          <p>完成資料後，訂位資訊會即時整理成清楚的預約摘要。</p>
+        </div>
+
+        <form class="reservation-form" id="reservationForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="guestName">姓名</label>
+              <input id="guestName" name="guestName" type="text" placeholder="王小明" autocomplete="name" required />
+            </div>
+
+            <div class="field">
+              <label for="gender">性別</label>
+              <select id="gender" name="gender" required>
+                <option value="" selected disabled>請選擇</option>
+                <option value="female">女</option>
+                <option value="male">男</option>
+                <option value="private">不透露</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="people">人數</label>
+              <input id="people" name="people" type="number" min="1" max="20" inputmode="numeric" placeholder="4" required />
+            </div>
+
+            <div class="field">
+              <label for="phone">電話號碼</label>
+              <input id="phone" name="phone" type="tel" placeholder="0912-345-678" autocomplete="tel" required />
+            </div>
+
+            <div class="field full">
+              <label for="reservationDate">日期</label>
+              <input id="reservationDate" name="reservationDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="submit-button" type="submit">確認送出訂位</button>
+            <button class="reset-button" type="reset" aria-label="清除表單" title="清除表單">×</button>
+          </div>
+
+          <p class="form-message" id="formMessage" role="status"></p>
+
+          <div class="booking-preview" aria-label="訂位摘要">
+            <div class="preview-item">
+              <b>訂位姓名</b>
+              <span id="previewName">尚未填寫</span>
+            </div>
+            <div class="preview-item">
+              <b>用餐人數</b>
+              <span id="previewPeople">尚未填寫</span>
+            </div>
+            <div class="preview-item">
+              <b>預約日期</b>
+              <span id="previewDate">尚未填寫</span>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section class="service-strip" id="service" aria-label="服務資訊">
+      <div class="service-item">
+        <strong>Reservation Desk</strong>
+        <span>集中保存姓名、電話、日期與用餐人數，方便後台查詢。</span>
+      </div>
+      <div class="service-item">
+        <strong>Table Capacity</strong>
+        <span>依人數安排合適座位，保留舒適且有節奏的用餐體驗。</span>
+      </div>
+      <div class="service-item">
+        <strong>Guest Contact</strong>
+        <span>電話欄位含基本格式檢查，降低訂位資料錯誤率。</span>
+      </div>
+      <div class="service-item">
+        <strong>Business Template</strong>
+        <span>首頁、訂位面板與品牌資訊已整合，可延伸成正式網站。</span>
+      </div>
+    </section>
+
+    <footer class="footer" id="contact">
+      <span>ALTO Table Reservation System</span>
+      <span>service@alto-table.example | 02-0000-0000</span>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.querySelector("#ambientCanvas");
+    const ctx = canvas.getContext("2d");
+    const form = document.querySelector("#reservationForm");
+    const formMessage = document.querySelector("#formMessage");
+    const dateInput = document.querySelector("#reservationDate");
+    const previewName = document.querySelector("#previewName");
+    const previewPeople = document.querySelector("#previewPeople");
+    const previewDate = document.querySelector("#previewDate");
+    const inputs = {
+      guestName: document.querySelector("#guestName"),
+      gender: document.querySelector("#gender"),
+      people: document.querySelector("#people"),
+      phone: document.querySelector("#phone"),
+      reservationDate: dateInput
+    };
+
+    const state = {
+      width: 0,
+      height: 0,
+      pointerX: 0.5,
+      pointerY: 0.5,
+      time: 0
+    };
+
+    function setCanvasSize() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      canvas.width = Math.floor(state.width * ratio);
+      canvas.height = Math.floor(state.height * ratio);
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function drawAmbientFrame() {
+      state.time += 0.008;
+      ctx.clearRect(0, 0, state.width, state.height);
+
+      const colors = [
+        "rgba(255, 211, 151, 0.28)",
+        "rgba(119, 164, 139, 0.2)",
+        "rgba(193, 92, 65, 0.2)",
+        "rgba(107, 143, 167, 0.16)"
+      ];
+
+      for (let i = 0; i < colors.length; i += 1) {
+        const yBase = state.height * (0.18 + i * 0.18);
+        const amplitude = 22 + i * 10;
+        const speed = state.time * (1 + i * 0.16);
+        const pointerShift = (state.pointerY - 0.5) * 42;
+
+        ctx.beginPath();
+        ctx.lineWidth = 1.4 + i * 0.35;
+        ctx.strokeStyle = colors[i];
+
+        for (let x = -40; x <= state.width + 40; x += 18) {
+          const waveA = Math.sin(x * 0.006 + speed + i) * amplitude;
+          const waveB = Math.cos(x * 0.0035 + speed * 0.7) * amplitude * 0.45;
+          const y = yBase + waveA + waveB + pointerShift;
+
+          if (x === -40) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+
+        ctx.stroke();
+      }
+
+      const scanX = state.width * (0.16 + state.pointerX * 0.68);
+      const gradient = ctx.createLinearGradient(scanX - 220, 0, scanX + 220, 0);
+      gradient.addColorStop(0, "rgba(255, 255, 255, 0)");
+      gradient.addColorStop(0.5, "rgba(255, 234, 196, 0.08)");
+      gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(scanX - 220, 0, 440, state.height);
+
+      window.requestAnimationFrame(drawAmbientFrame);
+    }
+
+    function setMinDate() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      dateInput.min = `${year}-${month}-${day}`;
+    }
+
+    function normalizePhone(value) {
+      return value.replace(/\s+/g, "").replace(/[()]/g, "").trim();
+    }
+
+    function isValidPhone(value) {
+      return /^[0-9+\-]{8,18}$/.test(normalizePhone(value));
+    }
+
+    function getReservationPayload() {
+      return {
+        guest_name: inputs.guestName.value.trim(),
+        gender: inputs.gender.value,
+        party_size: Number(inputs.people.value),
+        phone: normalizePhone(inputs.phone.value),
+        reservation_date: inputs.reservationDate.value
+      };
+    }
+
+    function updatePreview() {
+      const payload = getReservationPayload();
+      previewName.textContent = payload.guest_name || "尚未填寫";
+      previewPeople.textContent = payload.party_size ? `${payload.party_size} 位` : "尚未填寫";
+      previewDate.textContent = payload.reservation_date || "尚未填寫";
+    }
+
+    async function saveReservation(payload) {
+      /*
+        Supabase 寫入範例：
+
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+        const supabaseUrl = "你的 Supabase Project URL";
+        const supabaseAnonKey = "你的 Supabase anon public key";
+        const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+        const { data, error } = await supabase
+          .from("reservations")
+          .insert([payload])
+          .select();
+
+        if (error) throw error;
+        return data;
+      */
+
+      return Promise.resolve({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        ...payload
+      });
+    }
+
+    async function loadReservationData() {
+      /*
+        Supabase 讀取範例：
+
+        const { data, error } = await supabase
+          .from("reservations")
+          .select("*")
+          .order("reservation_date", { ascending: true });
+
+        if (error) throw error;
+        return data;
+      */
+
+      return [];
+    }
+
+    form.addEventListener("input", updatePreview);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const payload = getReservationPayload();
+
+      if (!payload.guest_name || !payload.gender || !payload.party_size || !payload.phone || !payload.reservation_date) {
+        formMessage.textContent = "請確認所有欄位都已填寫完成。";
+        formMessage.style.color = "#ad6044";
+        return;
+      }
+
+      if (payload.party_size < 1 || payload.party_size > 20) {
+        formMessage.textContent = "訂位人數需介於 1 到 20 位之間。";
+        formMessage.style.color = "#ad6044";
+        return;
+      }
+
+      if (!isValidPhone(payload.phone)) {
+        formMessage.textContent = "請輸入有效的電話號碼。";
+        formMessage.style.color = "#ad6044";
+        return;
+      }
+
+      formMessage.textContent = "正在送出訂位資料...";
+      formMessage.style.color = "#29475d";
+
+      try {
+        const result = await saveReservation(payload);
+        formMessage.textContent = `訂位成功，${payload.guest_name} 的資料已建立。`;
+        formMessage.style.color = "#657968";
+        console.table(result);
+      } catch (error) {
+        formMessage.textContent = "訂位送出失敗，請稍後再試。";
+        formMessage.style.color = "#ad6044";
+        console.error(error);
+      }
+    });
+
+    form.addEventListener("reset", () => {
+      window.setTimeout(() => {
+        formMessage.textContent = "";
+        updatePreview();
+      }, 0);
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      state.pointerX = event.clientX / window.innerWidth;
+      state.pointerY = event.clientY / window.innerHeight;
+    });
+
+    window.addEventListener("resize", setCanvasSize);
+
+    setCanvasSize();
+    setMinDate();
+    updatePreview();
+    loadReservationData();
+    drawAmbientFrame();
+  </script>
+</body>
+</html>
